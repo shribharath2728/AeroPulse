@@ -1,121 +1,149 @@
-# AeroPulse — Automated Winter Smog & Community Advisory
+# AeroPulse — Winter Smog & Urban Air Quality Advisory
 
-> **A modern, zero-prompt atmospheric decision engine synthesizing live Open-Meteo meteorological & air quality feeds with Google Gemini GenAI reasoning to deliver structured, demographic-tailored winter smog guidance, group travel verdicts, and community impact metrics.**
-
----
-
-## 🌪️ The Problem & Core Concept
-
-During winter across major urban basins (such as Northern India, Pakistan, Central China, Central Europe, and the American Midwest), **radiation temperature inversions** trap particulate matter (PM2.5, PM10) close to ground level under calm wind conditions. 
-
-Most air quality apps merely display a passive number (e.g. "AQI 340") without answering the critical daily human questions:
-- *Is it safe for my asthmatic child to go to school sports today?*
-- *When is the thermal inversion lid lifting so I can safely open windows for ventilation?*
-- *If I don't own an expensive air purifier, what physical wet-sealing techniques can protect our lungs?*
-- *How much personal particulate inhalation and neighborhood CO₂ do our daily choices prevent?*
-
-**AeroPulse solves this with a Zero-Prompt Automated Decision Engine.** Users do not type prompts or converse with a bot. Instead, searching any city or clicking lifestyle profile pills instantly triggers automated atmospheric physics analysis and GenAI clinical reasoning.
+AeroPulse is a GenAI-powered assistant that helps families and communities navigate severe winter smog and urban air pollution. It suggests low-emission daily routines, indoor air quality hacks, and sustainable seasonal alternatives tailored to any location and lifestyle profile, while explaining the direct health and emission impact of each choice.
 
 ---
 
-## 🌟 Key Application Architecture & Features
+## Problem Statement
 
-### 1. Zero-Prompt Automated Decision Engine
-- **No Chatbot UI:** No typing questions or conversational chat loops.
-- **Dynamic Profile Pills:**
-  - **Household:** `General Adult` | `Kids & Elderly` | `Asthma / Respiratory Sensitive`
-  - **Home Setup:** `Budget / No Purifier` | `Apartment with AC / HEPA` | `Drafty / Older Home`
-  - **Daily Commute:** `Two-Wheeler / Walk` | `Car` | `Public Transit / Metro` | `Work From Home`
-- Toggling any pill automatically synthesizes new, customized guidance without needing manual form submissions.
-
-### 2. Live API Integration (Open-Meteo — Zero API Key Needed)
-Works globally right out of the box with zero setup:
-- **Geocoding & Autocomplete:** `https://geocoding-api.open-meteo.com/v1/search?name={QUERY}&count=6`
-- **Live Weather Data:** `https://api.open-meteo.com/v1/forecast?latitude={LAT}&longitude={LON}&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,weather_code`
-- **Live Air Quality & Smog Data:** `https://air-quality-api.open-meteo.com/v1/air-quality?latitude={LAT}&longitude={LON}&current=us_aqi,pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,ozone&hourly=pm2_5,us_aqi`
-- **1-Click Test Presets:** High-smog test hubs (**New Delhi**, **Lahore**, **Beijing**, **Patna**, **Chennai**) plus clean baseline controls (**Helsinki**).
-
-### 3. Section A: Live Smog & Weather Snapshot (The Weather Layer)
-- Dynamic US AQI hero meter with color-coded severity aura (Emerald, Amber, Orange, Crimson, Violet).
-- Real-time **PM2.5**, **PM10**, **Temperature**, **Relative Humidity**, and **Wind Speed**.
-- **Inversion Trap Indicator:** Specifically calculated from cold surface temperatures and calm winds (< 8 km/h). Explains the boundary layer physics trapping particulate plumes within street breathing zones.
-- **24-Hour Diurnal PM2.5 Curve & Ventilation Window:** Visualizes diurnal smog peaks versus the solar convection dispersion window (1:00 PM – 3:30 PM).
-
-### 4. Section B: "Is It Advisable to Visit?" Group Verdict Matrix
-Automated 4-card travel and activity matrix tailored to live atmospheric telemetry:
-1. **General Public / Healthy Adults** (e.g. *Advisable with N95 mask / Limit outdoor stay to 45 mins*)
-2. **Children & Senior Citizens** (e.g. *Not Advisable — High risk of acute airway irritation*)
-3. **Tourists & Sightseers** (e.g. *Reschedule open-air monuments; stick to indoor venues*)
-4. **Outdoor Workers & Athletes** (e.g. *Avoid strenuous cardio; shift activity to midday dispersion window*)
-
-### 5. Section C: Automated Resident Adaptation Plan (GenAI Powered)
-Calls `/api/advisory` (powered by Google Gemini API via structured JSON output, with a deterministic epidemiological fallback engine):
-1. **Low-Emission Daily Routine:** Commute routing, plume avoidance, and departure shift tailored to that city's diurnal inversion curve.
-2. **Indoor Air Quality (IAQ) Hack:** Practical, budget-matched indoor steps (e.g. rolled damp towel door threshold sealing and wet-mopping for *Budget / No Purifier*; optimal ventilation windows).
-3. **Sustainable Winter Alternative:** Cleaner swaps for heating, cooking, and bio-safety.
-
-### 6. Section D: Direct Impact Breakdown & Habit Simulator
-- **Direct Impact Badges** on every action card:
-  - *Personal Health Impact* (e.g. "Cuts personal PM2.5 inhalation by ~74% today")
-  - *Emission Reduction* (e.g. "Prevents ~2.4 kg CO₂ & localized exhaust surge")
-- **Interactive Habit Checklist:** Toggle adoption of any habit to immediately update the live **Weekly Household & Community Impact Meter** (cumulative PM2.5 avoided in µg, weekly CO₂ abated in kg, and clean lung recovery hours).
-- **Neighborhood Scale Multiplier:** Projects the collective impact if 100 households adopt the plan.
-- **Copy Neighborhood WhatsApp Alert:** One-click pre-formatted community bulletin complete with emojis, localized metrics, ventilation hours, and building safety tips ready to paste into residential WhatsApp or Telegram groups.
+Urban households face acute health risks from seasonal smog and thermal inversions, yet most air quality apps only display raw numbers without telling people what to *do*. AeroPulse closes that gap: it translates live atmospheric data into concrete, personalized, actionable guidance for four demographic cohorts — General Public, Children & Seniors, Tourists, and Outdoor Workers — with a safety guardrail that ensures AI output never relaxes below physics-based thresholds.
 
 ---
 
-## 🛠️ Tech Stack
+## Features
 
-- **Framework:** Next.js 14 (App Router)
-- **Language:** TypeScript
-- **Styling:** Tailwind CSS (Dark atmospheric aesthetic with responsive glassmorphism)
-- **Icons:** Lucide React (`lucide-react`)
-- **APIs:** Open-Meteo Free APIs (Weather, Air Quality, Geocoding)
-- **GenAI Layer:** Google Gemini API via Next.js Route Handler `/api/advisory` (with an epidemiological deterministic fallback engine)
+- **Zero-prompt operation** — search any city, paste coordinates, or click the satellite map to get a full advisory instantly.
+- **AI-generated action plan** — Groq LLM synthesizes a Daily Routine, Indoor Air Quality Hack, and Seasonal Alternative tailored to the user's household type, home setup, and commute mode.
+- **Deterministic safety guardrail** — a physics-based rules engine runs first and clamps all AI verdicts: the AI can only make recommendations *stricter*, never more lenient.
+- **Thermal inversion detector** — identifies cold-air trapping events (temperature < 12 °C, wind < 8 km/h) that concentrate ground-level pollutants.
+- **24-hour PM₂.₅ forecast chart** — highlights the cleanest daytime window and worst projected hour.
+- **7-day outlook** — daily AQI range cards with the best day highlighted.
+- **Habit Simulator** — projects personal weekly PM₂.₅ and CO₂ reduction; scales to 50 neighbours for community impact.
+- **WhatsApp neighbourhood alert** — one-tap sharing of location-specific guidance.
+- **Four demographic cohort advisories** — with expandable numeric rationale per group.
+- **Personalized household verdict** — combines household sensitivity, home filtration setup, and commute exposure into a single composite risk summary.
+- **10 preset smog-prone cities** — Delhi, Lahore, Beijing, Kraków, Salt Lake City, Santiago, Cairo, Ulaanbaatar, Sarajevo, Bakersfield — loaded with live AQI in one batch request.
+- **Responsive dark-mode UI** — glassmorphism cards, severity-keyed accent palette, full keyboard navigation, and ARIA roles throughout.
 
 ---
 
-## 🚀 Getting Started
+## Tech Stack
 
-### 1. Clone & Install Dependencies
+| Layer | Technology |
+|---|---|
+| Framework | Next.js 16 (App Router, Turbopack) |
+| Language | TypeScript 5 (strict mode) |
+| Styling | Tailwind CSS v4 |
+| Map | Leaflet 1.9 (raw, SSR-safe via dynamic import) |
+| AI Reasoning | Groq API (OpenAI-compatible, model cascade) |
+| Weather & AQI | Open-Meteo (free, no API key required) |
+| Geocoding | Open-Meteo Geocoding → Geoapify → LocationIQ → Nominatim (waterfall) |
+| Icons | Lucide React |
+| Testing | Node.js built-in `node:test` |
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 20 or later
+- npm 10 or later
+
+### Installation
+
 ```bash
-git clone <repo-url>
-cd Obscare
 npm install
 ```
 
-### 2. Environment Configuration (Optional)
-The application works **100% out of the box** using its built-in atmospheric science engine even without an API key!
+### Environment Variables
 
-To enable live Google Gemini reasoning, add your API key to `.env.local`:
+Copy `.env.example` to `.env.local` and fill in the values:
+
 ```bash
 cp .env.example .env.local
 ```
-Inside `.env.local`:
-```env
-GEMINI_API_KEY=your_gemini_api_key_here
-```
 
-### 3. Run Development Server
+| Variable | Required | Description |
+|---|---|---|
+| `GROQ_API_KEY` | Optional | Groq API key. Without it the app falls back to the deterministic rules engine. |
+| `GROQ_MODEL` | Optional | Groq model ID (default: `openai/gpt-oss-20b`). |
+| `GEOAPIFY_API_KEY` | Optional | Improves reverse geocoding accuracy for map clicks. |
+| `LOCATIONIQ_API_KEY` | Optional | Secondary reverse geocoding fallback after Geoapify. |
+
+The app runs fully without any API keys. Groq and the geocoding keys only enhance accuracy.
+
+### Development
+
 ```bash
 npm run dev
 ```
-Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-### 4. Build for Production
+Open [http://localhost:3000](http://localhost:3000).
+
+### Production Build
+
 ```bash
 npm run build
-npm run start
+npm start
 ```
+
+### Lint
+
+```bash
+npm run lint
+```
+
+### Tests
+
+```bash
+npm test
+```
+
+Tests compile TypeScript to `.test-dist/` and run with the Node.js built-in test runner. No additional test framework is required.
 
 ---
 
-## 🔬 Atmospheric Inversion Physics Reference
+## Architecture
 
-A radiation inversion occurs when:
-1. Longwave radiation from the Earth's surface during clear, calm winter nights cools the ground faster than the overlying air.
-2. Surface temperature drops below the air temperature at 150m–300m, establishing a positive vertical thermal gradient ($dT/dz > 0$).
-3. When surface horizontal wind speeds are sluggish ($< 8\text{ km/h}$), turbulence and convective mixing are suppressed.
-4. Particulate mass from vehicular exhaust, solid fuel heating, and road dust is mechanically sealed beneath this thermal cap, causing PM2.5 levels to surge until solar radiation warms the ground during the midday window ($12:30\text{ PM} - 3:30\text{ PM}$).
+```
+User interaction (map click / search / preset / geolocation)
+  → page.tsx: handleSelectPlace(place)
+    → fetchCompleteLocationData()      ← Open-Meteo weather + AQI (parallel)
+      → derives cleanWindow, worstHour, 7-day outlook
+      → setEnvData
+    → advisory pipeline (750 ms debounce)
+      → generateDeterministicPlan()   ← instant baseline, set immediately
+      → POST /api/advisory
+          → validate + sanitize inputs
+          → generateDeterministicPlan()   ← server-side baseline
+          → check server cache (1 h TTL)
+          → Groq model cascade (up to 4 models)
+          → mergeSafeGuardrail()          ← enforce verdict strictness
+          → cache + return
+      → setAdvisoryPlan
+```
 
-AeroPulse detects and calculates this condition automatically, advising citizens exactly when it is safe to open windows, commute, or exercise.
+The UI renders in two phases: the deterministic plan appears instantly, then the Groq-enhanced plan replaces it (or the same deterministic plan stays on cache hit or API failure).
+
+---
+
+## Security
+
+- **Content-Security-Policy** restricts scripts, styles, images, and connections to known origins only.
+- **HSTS** with a 2-year max-age and preload.
+- **Rate limiting** — 30 req/min per IP on both API routes; global 2,500 req/day cap on reverse geocoding.
+- **Input sanitization** — all string fields are stripped of control characters and HTML tags before reaching the AI prompt.
+- **Numeric range validation** — all atmospheric values are validated against physical bounds before use.
+- **Guardrail** — AI advisory verdicts can only be as strict or stricter than the deterministic baseline.
+
+---
+
+## Data Sources & Attribution
+
+- **Weather & Air Quality**: [Open-Meteo](https://open-meteo.com/) — free, open-source, no API key required.
+- **Map Tiles**: [Esri World Imagery](https://www.esri.com/), [OpenStreetMap](https://www.openstreetmap.org/) contributors.
+- **Geocoding**: [Open-Meteo Geocoding](https://open-meteo.com/), [Geoapify](https://www.geoapify.com/), [LocationIQ](https://locationiq.com/), [Nominatim / OSM](https://nominatim.org/).
+- **AI Reasoning**: [Groq](https://groq.com/).
+
+> **Medical disclaimer**: AeroPulse provides general environmental health guidance based on real-time atmospheric data and is not a substitute for personal medical advice. Consult a healthcare professional for individual health decisions.

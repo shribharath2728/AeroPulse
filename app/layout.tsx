@@ -1,36 +1,58 @@
-import type { Metadata } from "next";
-import "./globals.css";
+import type { Metadata, Viewport } from 'next';
+import { Sora, Figtree } from 'next/font/google';
+import 'leaflet/dist/leaflet.css';
+import './globals.css';
+
+const sora = Sora({
+  subsets: ['latin'],
+  weight: ['400', '600', '700', '800'],
+  variable: '--font-sora',
+  display: 'swap',
+});
+
+const figtree = Figtree({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-figtree',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
-  title: "AeroPulse — Automated Winter Smog & Community Advisory",
+  title: 'AeroPulse — Automated Winter Smog & Community Advisory',
   description:
-    "Zero-prompt automated decision engine synthesizing live Open-Meteo weather and air quality with Gemini GenAI reasoning to deliver actionable winter smog guidance, group visit verdicts, and resident impact metrics.",
-  keywords: [
-    "AeroPulse",
-    "Winter Smog Advisory",
-    "Air Quality Index",
-    "AQI",
-    "PM2.5",
-    "Thermal Inversion Trap",
-    "Community Advisory",
-    "GenAI Decision Engine",
-  ],
+    'Zero-prompt decision engine and responsive map-driven environmental health advisory for any place on Earth.',
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 5,
 };
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
-    <html lang="en" className="dark">
-      <body className="min-h-screen bg-[#070b14] text-slate-100 antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
-        <div className="fixed inset-0 pointer-events-none -z-10 overflow-hidden">
-          {/* Subtle atmospheric ambient glows */}
-          <div className="absolute -top-40 -left-40 w-96 h-96 bg-cyan-600/10 rounded-full blur-3xl atmospheric-glow" />
-          <div className="absolute top-1/3 -right-40 w-96 h-96 bg-amber-600/10 rounded-full blur-3xl atmospheric-glow" style={{ animationDelay: "3s" }} />
-          <div className="absolute -bottom-40 left-1/3 w-[30rem] h-[30rem] bg-indigo-600/10 rounded-full blur-3xl atmospheric-glow" style={{ animationDelay: "5s" }} />
-        </div>
+    <html lang="en" className={`${sora.variable} ${figtree.variable} dark antialiased`}>
+      <head>
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <meta name="theme-color" content="#070D18" />
+        <link
+          rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+          crossOrigin="anonymous"
+        />
+      </head>
+      <body className="min-h-screen bg-[#070D18] text-[#EEF3F8] font-sans selection:bg-[var(--accent)] selection:text-slate-950">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[var(--accent)] focus:text-slate-950 focus:font-bold focus:text-xs"
+        >
+          Skip to main content
+        </a>
         {children}
       </body>
     </html>
