@@ -1,46 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Search, Loader2 } from 'lucide-react';
-import { searchLocations } from '../api/client';
+import { useLocationSearch } from '../hooks/useLocationSearch';
 
 export default function SearchCitiesCard({ onSelectPlace }) {
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState([]);
-  const [isSearching, setIsSearching] = useState(false);
-  const [searchHint, setSearchHint] = useState('');
-
-  useEffect(() => {
-    const trimmed = query.trim();
-    if (trimmed.length < 2) {
-      setResults([]);
-      setSearchHint('');
-      return;
-    }
-
-    const looksNumeric = /^-?\d/.test(trimmed);
-    if (looksNumeric && !/^-?\d+(?:\.\d+)?\s*[,\s]\s*-?\d+(?:\.\d+)?$/.test(trimmed)) {
-      setSearchHint('Coordinate format: "lat, lon" (e.g. 28.61, 77.20)');
-    } else {
-      setSearchHint('');
-    }
-
-    const timer = setTimeout(async () => {
-      setIsSearching(true);
-      try {
-        const data = await searchLocations(trimmed);
-        const list = data.results || [];
-        setResults(list);
-        if (list.length === 0 && !looksNumeric) {
-          setSearchHint('No matching city found. Try a nearby city or "lat, lon".');
-        }
-      } catch {
-        setResults([]);
-        setSearchHint('Search temporarily unavailable. Try again.');
-      } finally {
-        setIsSearching(false);
-      }
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [query]);
+  const { results, setResults, isSearching, hint, setHint } = useLocationSearch(query);
 
   return (
     <section aria-label="Search Location" className="card-surface relative z-30 rounded-3xl p-4 sm:p-5 space-y-2 animate-smooth-in">
@@ -62,7 +26,7 @@ export default function SearchCitiesCard({ onSelectPlace }) {
             <Loader2 className="w-5 h-5 text-orange-500 animate-spin absolute right-4 top-1/2 -translate-y-1/2" />
           )}
         </div>
-        {searchHint && <p className="text-xs text-orange-700 font-medium mt-1.5">{searchHint}</p>}
+        {hint && <p className="text-xs text-orange-700 font-medium mt-1.5">{hint}</p>}
 
         {results.length > 0 && (
           <ul
@@ -78,7 +42,7 @@ export default function SearchCitiesCard({ onSelectPlace }) {
                     onSelectPlace(item);
                     setQuery('');
                     setResults([]);
-                    setSearchHint('');
+                    setHint('');
                   }}
                   className="w-full text-left px-4 py-3 hover:bg-orange-50 transition flex items-center justify-between gap-2 text-base cursor-pointer"
                 >

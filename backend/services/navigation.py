@@ -1,9 +1,12 @@
 """Real-time AQI & smog-free road navigation service."""
 from __future__ import annotations
 
+import logging
 import math
 from typing import Any
 import requests
+
+logger = logging.getLogger(__name__)
 
 from config import Config
 from services.groq_ai import _call_groq, _parse_json_strict
@@ -168,8 +171,8 @@ Return JSON ONLY:
             parsed = _parse_json_strict(raw)
             if parsed.get("headline") and parsed.get("guidance"):
                 ai_guidance = parsed
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning("Route AI advice fallback: %s", exc)
 
     return {
         "origin": origin,
