@@ -171,7 +171,7 @@ Return JSON ONLY:
             parsed = _parse_json_strict(raw)
             if parsed.get("headline") and parsed.get("guidance"):
                 ai_guidance = parsed
-        except Exception as exc:
+        except (RuntimeError, ValueError, TypeError, KeyError) as exc:
             logger.warning("Route AI advice fallback: %s", exc)
 
     return {

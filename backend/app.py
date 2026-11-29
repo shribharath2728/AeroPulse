@@ -19,6 +19,8 @@ VALID_COMMUTES = {"two_wheeler_walk", "car", "transit_metro", "work_from_home"}
 
 
 class BoundedCache:
+    """Thread-safe-style bounded LRU/TTL cache for API responses."""
+
     def __init__(self, max_items: int = 300, ttl_sec: int = 900) -> None:
         self._store: OrderedDict[str, tuple[float, Any]] = OrderedDict()
         self._max_items = max_items
@@ -44,6 +46,7 @@ class BoundedCache:
 
 
 def _validate_coord(lat_raw: Any, lon_raw: Any) -> tuple[float, float] | None:
+    """Parse and validate latitude/longitude coordinates within WGS84 bounds."""
     try:
         lat = float(lat_raw)
         lon = float(lon_raw)
@@ -55,6 +58,7 @@ def _validate_coord(lat_raw: Any, lon_raw: Any) -> tuple[float, float] | None:
 
 
 def _validate_profile(profile: Any, allow_empty: bool = False) -> dict[str, Any] | None:
+    """Validate and normalize user household, homeSetup, and commute preferences."""
     if profile is None and allow_empty:
         return {"household": "unspecified", "homeSetup": "unspecified", "commute": ["unspecified"]}
     if not isinstance(profile, dict):
@@ -105,6 +109,8 @@ def create_app() -> Flask:
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        response.headers["Permissions-Policy"] = "geolocation=(self), microphone=(), camera=()"
+        response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
         return response
 
     @app.get("/api/health")

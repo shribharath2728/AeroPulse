@@ -174,5 +174,33 @@ class AeroPulseBackendTests(unittest.TestCase):
             self.assertEqual(res.get_json()["recommendedRouteId"], "route-1")
 
 
+    def test_security_headers_csp_and_permissions(self):
+        resp = self.client.get("/api/health")
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("Permissions-Policy", resp.headers)
+        self.assertEqual(resp.headers.get("Content-Security-Policy"), "default-src 'none'; frame-ancestors 'none'")
+
+    def test_bounded_cache_eviction(self):
+        from app import BoundedCache
+        cache = BoundedCache(max_items=2, ttl_sec=60)
+        cache.set("a", 1)
+        cache.set("b", 2)
+        cache.set("c", 3)
+        self.assertIsNone(cache.get("a"))
+        self.assertEqual(cache.get("b"), 2)
+        self.assertEqual(cache.get("c"), 3)
+
+    def test_invalid_profile_and_coords_rejected(self):
+        resp = self.client.post(
+            "/api/advisory",
+            json={
+                "lat": 200,
+                "lon": 77.2,
+                "profile": {"household": "invalid_group"},
+            },
+        )
+        self.assertEqual(resp.status_code, 400)
+
+
 if __name__ == "__main__":
     unittest.main()
